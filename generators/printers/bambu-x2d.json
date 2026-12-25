@@ -1,0 +1,54 @@
+{
+  "name": "bambu-x2d",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab X2D 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    256,
+    256
+  ],
+  "center": [
+    138.25,
+    128
+  ],
+  "sheet": [
+    235.5,
+    256
+  ],
+  "z_speed": 20,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X T300 R",
+    "G150.1 F8000 ; wipe the nozzle",
+    "G150.3",
+    "G90",
+    "G1 Y128 F30000",
+    "G1 X128",
+    "G28 Z P0 T400"
+  ],
+  "mesh_gcode": [
+    "G29 H R",
+    "G29 A1 X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f} R"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0 T0",
+    "M104 S0 T1",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 10000,
+  "notes": [
+    "sheet is X 20.5-256, where both nozzles reach",
+    "use the direct-drive nozzle: Bambu Studio sets pressure advance on the Bowden one with M901, not M900"
+  ]
+}

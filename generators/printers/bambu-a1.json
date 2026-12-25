@@ -1,0 +1,57 @@
+{
+  "name": "bambu-a1",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab A1 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    256,
+    256
+  ],
+  "center": [
+    128,
+    128
+  ],
+  "sheet": [
+    256,
+    256
+  ],
+  "z_speed": 30,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X",
+    "G91",
+    "G1 Z5 F1200",
+    "G90",
+    "G0 X128 F30000",
+    "G0 Y254 F3000",
+    "G91",
+    "G1 Z-5 F1200",
+    "G90",
+    "G28 Z P0 T140"
+  ],
+  "mesh_gcode": [
+    "G90",
+    "G1 Z5 F1200",
+    "G1 X0 Y0 F30000",
+    "G29 A1 X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f}"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 6000,
+  "notes": [
+    "Bambu Studio sets G29.1 Z-0.02 (z_trim) for the Textured PEI Plate"
+  ]
+}

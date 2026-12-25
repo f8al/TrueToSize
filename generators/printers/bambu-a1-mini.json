@@ -1,0 +1,48 @@
+{
+  "name": "bambu-a1-mini",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab A1 mini 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    180,
+    180
+  ],
+  "center": [
+    90,
+    90
+  ],
+  "sheet": [
+    180,
+    180
+  ],
+  "z_speed": 30,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X",
+    "G0 X25 Y175 F20000 ; a soft place to home",
+    "G28 Z P0 T300"
+  ],
+  "mesh_gcode": [
+    "G29 A1 X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f}"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 6000,
+  "notes": [
+    "Bambu Studio sets G29.1 Z-0.02 (z_trim) for the Textured PEI Plate",
+    "the bed is small: some plates need a shorter --length or fewer --flows"
+  ]
+}

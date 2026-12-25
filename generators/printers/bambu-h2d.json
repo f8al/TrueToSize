@@ -1,0 +1,60 @@
+{
+  "name": "bambu-h2d",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    350,
+    320
+  ],
+  "center": [
+    175,
+    160
+  ],
+  "sheet": [
+    300,
+    320
+  ],
+  "z_speed": 30,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X T300",
+    "G150.1 F18000 ; wipe the nozzle",
+    "G150.3 F18000",
+    "M400 P200",
+    "G91",
+    "G380 S2 Z30 F1200 ; lower the bed to move the toolhead",
+    "G90",
+    "G1 X175 Y160 F30000",
+    "G28 Z P0 T250"
+  ],
+  "mesh_gcode": [
+    "G91",
+    "G1 Z5 F1200",
+    "G90",
+    "G1 X175 Y160 F30000",
+    "G29.20 A3",
+    "G29 A1 O X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f} R"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0 T0",
+    "M104 S0 T1",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 10000,
+  "notes": [
+    "sheet is X 25-325, where both nozzles reach; prints with the nozzle that is active",
+    "Bambu Studio sets G29.1 Z-0.02 (z_trim) for the Textured PEI Plate with a 0.4 nozzle"
+  ]
+}

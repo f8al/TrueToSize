@@ -17,7 +17,7 @@ import json
 import math
 from pathlib import Path
 
-from plate_common import BED, PRINTER, Z_FEED, Toolpath, bead_area, end_lines, glass_rect, prime, solid_layer, start_lines
+from plate_common import BED, PRINTER, Z_FEED, Toolpath, bead_area, end_lines, glass_rect, prime, printer_args, solid_layer, start_lines
 
 COLUMNS = 2
 
@@ -190,8 +190,7 @@ def main():
     p.add_argument("--accel-restore", type=int, default=PRINTER["max_accel"])
     p.add_argument("--max-speed", type=float, default=200.0)
     p.add_argument("--chamfer", type=float, default=4.0)
-    p.add_argument("--center", type=float, nargs=2, default=(117.5, 117.5))
-    p.add_argument("--glass", type=float, nargs=2, default=(200.0, 200.0), help="glass sheet W H, centred on --center")
+    printer_args(p, sheet=(200.0, 200.0))
     p.add_argument("--retract", type=float, default=0.8)
     p.add_argument("--retract-speed", type=float, default=35.0)
     p.add_argument("--zhop", type=float, default=0.4)

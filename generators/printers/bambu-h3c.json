@@ -1,0 +1,50 @@
+{
+  "name": "bambu-h3c",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab H3C 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    330,
+    320
+  ],
+  "center": [
+    165,
+    160
+  ],
+  "sheet": [
+    330,
+    320
+  ],
+  "z_speed": 35,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X T300",
+    "G150.1 F8000 ; wipe the nozzle",
+    "G150.3 F8000",
+    "M400 P200",
+    "G90",
+    "G150.1",
+    "G1 X165 Y160 F30000",
+    "G28 Z P0 T250 U1"
+  ],
+  "mesh_gcode": [
+    "G29.20 A3",
+    "G29 A1 U1 O X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f} R"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 10000
+}
