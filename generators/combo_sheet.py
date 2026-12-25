@@ -26,7 +26,7 @@ import json
 import math
 from pathlib import Path
 
-from plate_common import PRINTER, Toolpath, bead_area, end_lines, glass_rect, offset_convex, prime, span, start_lines
+from plate_common import PRINTER, Toolpath, bead_area, end_lines, glass_rect, offset_convex, prime, printer_args, span, start_lines
 
 RING_W, RING_H = 0.5, 0.2  # thin lines, so that the fastest stays under the flow limit
 W, H = 0.56, 0.25          # lines of the tiles and dashes, as in the slicer profile
@@ -235,8 +235,7 @@ def main():
     p.add_argument("--accel", type=int, default=4000)
     p.add_argument("--accel-restore", type=int, default=PRINTER["max_accel"])
     p.add_argument("--chamfer", type=float, default=6.0)
-    p.add_argument("--center", type=float, nargs=2, default=(117.5, 117.5))
-    p.add_argument("--glass", type=float, nargs=2, default=(215.0, 215.0), help="usable sheet W H, centred on --center")
+    printer_args(p, sheet=(215.0, 215.0))
     p.add_argument("--retract", type=float, default=0.8)
     p.add_argument("--retract-speed", type=float, default=35.0)
     p.add_argument("--zhop", type=float, default=0.4)

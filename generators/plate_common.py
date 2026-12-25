@@ -1,15 +1,65 @@
 """Geometry and G-code writing shared by the test plate generators.
 
-What belongs to one printer (bed size, macros, limits) is in printer.json beside this file.
+What belongs to one printer (bed size, macros, limits) is in printer.json beside this file, or in the file that
+--printer names: a path, or the name of a file in printers/ such as bambu-h2d.
 """
+import argparse
 import json
 import math
 from pathlib import Path
 
+HERE = Path(__file__).parent
+
+
+def printer_path(arg):
+    """The printer description that --printer names: a path, or a name from printers/."""
+    path = Path(arg)
+    if not path.exists() and (HERE / "printers" / f"{arg}.json").exists():
+        path = HERE / "printers" / f"{arg}.json"
+    if not path.exists():
+        names = ", ".join(sorted(p.stem for p in (HERE / "printers").glob("*.json")))
+        raise SystemExit(f"no printer description {arg}; give a path or one of: {names}")
+    return path
+
+
+def _chosen_printer():
+    """Read --printer before the generator parses its own options, because their defaults depend on the printer."""
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("--printer", default=str(HERE / "printer.json"))
+    return printer_path(p.parse_known_args()[0].printer)
+
+
 FILAMENT_AREA = math.pi * (1.75 / 2) ** 2
-PRINTER = json.loads(Path(__file__).with_name("printer.json").read_text(encoding="utf-8"))
+PRINTER = json.loads(_chosen_printer().read_text(encoding="utf-8"))
+FIRMWARE = PRINTER.get("firmware", "klipper")
+if FIRMWARE not in ("klipper", "bambu"):
+    raise SystemExit(f"printer firmware {FIRMWARE!r} is not supported: use klipper or bambu")
 BED = tuple(PRINTER["bed"])
 Z_FEED = PRINTER["z_speed"] * 60
+CENTER = tuple(PRINTER.get("center", (BED[0] / 2, BED[1] / 2)))
+
+
+def printer_args(p, sheet):
+    """Options every generator has that depend on the printer. sheet is the default usable size of the sheet."""
+    p.add_argument("--printer", default=str(HERE / "printer.json"),
+                   help="printer description: a path, or a name from generators/printers/")
+    p.add_argument("--center", type=float, nargs=2, default=CENTER)
+    p.add_argument("--glass", type=float, nargs=2, default=tuple(PRINTER.get("sheet", sheet)),
+                   help="usable sheet W H, centred on --center")
+
+
+def set_pa(pa):
+    """The line that sets pressure advance, as the firmware wants it."""
+    if FIRMWARE == "bambu":
+        return f"M400\nM900 K{pa:.4f}"  # Bambu Studio waits for the moves before it, too
+    return f"SET_PRESSURE_ADVANCE ADVANCE={pa}"
+
+
+def set_accel(accel):
+    """The line that sets the acceleration for printing and travel."""
+    if FIRMWARE == "bambu":
+        return f"M204 S{accel}"
+    return f"SET_VELOCITY_LIMIT ACCEL={accel}"
 
 
 def bead_area(w, h):
@@ -119,7 +169,7 @@ def glass_rect(a, points):
     for x, y in points:
         if not (gx0 + 5 <= x <= gx1 - 5 and gy0 + 5 <= y <= gy1 - 5):
             raise SystemExit(f"plate or prime line at ({x:.1f}, {y:.1f}) is within 5 mm of the glass edge or off it")
-    if not (gx0 + 10 <= BED[0] / 2 <= gx1 - 10 and gy0 + 10 <= BED[1] / 2 <= gy1 - 10):
+    if FIRMWARE == "klipper" and not (gx0 + 10 <= BED[0] / 2 <= gx1 - 10 and gy0 + 10 <= BED[1] / 2 <= gy1 - 10):
         raise SystemExit("the glass must cover the bed centre: G28 probes Z there")
     return gx0, gy0, gx1, gy1
 
@@ -129,27 +179,53 @@ def start_lines(g, a, mesh):
     probe = PRINTER["probe_nozzle_temp"]
     g("G90")
     g("M83")
+    if FIRMWARE == "bambu":
+        g("M220 S100 ; speed and flow at 100 %, whatever the screen was set to")
+        g("M221 S100")
+        g("G29.1 Z0 ; clear the Z trim of the last job")
     g(f"M140 S{a.bed}")
     g(f"M104 S{probe} ; nozzle temperature for probing")
     g(f"M190 S{a.bed}")
     g(f"G4 P{a.soak * 1000}")
-    g("BED_MESH_CLEAR")
-    g("G28")
-    g(f"{PRINTER['mesh_command']} PROFILE={PRINTER['mesh_profile']} MESH_MIN={mesh[0]:.1f},{mesh[1]:.1f} "
-      f"MESH_MAX={mesh[2]:.1f},{mesh[3]:.1f} PROBE_COUNT=4,4")
-    g(f"SET_VELOCITY_LIMIT ACCEL={a.accel}")
-    g(f"SET_PRESSURE_ADVANCE ADVANCE={a.pa}")
-    g("M107")
+    if FIRMWARE == "bambu":
+        bambu_mesh(g, probe, mesh)
+    else:
+        g("BED_MESH_CLEAR")
+        g("G28")
+        g(f"{PRINTER['mesh_command']} PROFILE={PRINTER['mesh_profile']} MESH_MIN={mesh[0]:.1f},{mesh[1]:.1f} "
+          f"MESH_MAX={mesh[2]:.1f},{mesh[3]:.1f} PROBE_COUNT=4,4")
+    g(set_accel(a.accel))
+    g(set_pa(a.pa))
+    g("M106 P1 S0" if FIRMWARE == "bambu" else "M107")
     g(f"G1 Z3 F{Z_FEED}")
+
+
+def bambu_mesh(g, probe, mesh):
+    """Home and mesh with the lines the printer's own start G-code uses, copied into its printer file."""
+    g("G29.2 S0 ; no old mesh while homing")
+    for line in PRINTER["home_gcode"]:
+        g(line)
+    g(f"M109 S{probe} ; wait for the probing temperature")
+    g("G29.2 S1 ; mesh compensation on")
+    area = {"x0": mesh[0], "y0": mesh[1], "w": mesh[2] - mesh[0], "h": mesh[3] - mesh[1]}
+    for line in PRINTER["mesh_gcode"]:
+        g(line.format(**area))
+    g("M400")
+    if PRINTER.get("z_trim"):
+        g(f"G29.1 Z{PRINTER['z_trim']:g} ; Z trim of the plate, as in the printer's start G-code")
+    g("G29.2 S1")
+    g("M975 S1 ; vibration suppression on")
 
 
 def end_lines(tp, a):
     """Put back the printer's own limits and pressure advance, then finish."""
-    tp.g(f"SET_PRESSURE_ADVANCE ADVANCE={a.pa_restore}")
-    tp.g(f"SET_VELOCITY_LIMIT ACCEL={a.accel_restore}")
+    tp.g(set_pa(a.pa_restore))
+    tp.g(set_accel(a.accel_restore))
     tp.g(f"G1 E{-a.retract:.3f} F{a.retract_speed * 60:.0f}")
     tp.g(f"G1 Z{tp.z + 5:.3f} F{Z_FEED}")
-    tp.g(PRINTER["end_gcode"])
+    end = PRINTER["end_gcode"]
+    for line in [end] if isinstance(end, str) else end:
+        tp.g(line)
     tp.g(f"; estimated motion time {tp.seconds / 60:.1f} min, without heating and probing")
 
 

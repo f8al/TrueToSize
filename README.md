@@ -72,7 +72,8 @@ It should print `zero at PA 0.0227` and write `examples/pa_lines/result.png`.
 ## Do it on your printer
 
 See [docs/how-to-repeat.md](docs/how-to-repeat.md). Change `generators/printer.json` first: the G-code calls macros
-that exist only on our printer.
+that exist only on our printer. For a Bambu Lab printer pass `--printer`, for example `--printer bambu-h2d`; see
+[Bambu Lab printers](docs/how-to-repeat.md#bambu-lab-printers).
 
 ## What is not proven yet
 

@@ -1,0 +1,50 @@
+{
+  "name": "bambu-a2l",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab A2L 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    330,
+    320
+  ],
+  "center": [
+    165,
+    160
+  ],
+  "sheet": [
+    330,
+    320
+  ],
+  "z_speed": 30,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X Z P0 T300 W",
+    "G150.3",
+    "G1 Z1.3 F1200",
+    "G150.1 F16000 ; wipe the nozzle",
+    "G90",
+    "M400"
+  ],
+  "mesh_gcode": [
+    "G29 A1 X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f} O1 R"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 10000,
+  "notes": [
+    "mesh line is the profile's one for a bed above 35 C"
+  ]
+}

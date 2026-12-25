@@ -19,7 +19,7 @@ import argparse
 import json
 from pathlib import Path
 
-from plate_common import BED, PRINTER, Toolpath, bead_area, end_lines, glass_rect, prime, start_lines
+from plate_common import BED, PRINTER, Toolpath, bead_area, end_lines, glass_rect, prime, printer_args, set_pa, start_lines
 
 
 def build(a):
@@ -71,7 +71,7 @@ def build(a):
             tp.travel(x, y)
         else:
             tp.line(x, y, w, h, a.slow, "slow")
-        g(f"SET_PRESSURE_ADVANCE ADVANCE={pa}")
+        g(set_pa(pa))
         marks = [round(x, 3)]
         for d, v in parts:
             x += way * d
@@ -139,8 +139,7 @@ def main():
     p.add_argument("--accel", type=int, default=4000)
     p.add_argument("--accel-restore", type=int, default=PRINTER["max_accel"])
     p.add_argument("--chamfer", type=float, default=6.0)
-    p.add_argument("--center", type=float, nargs=2, default=(117.5, 117.5))
-    p.add_argument("--glass", type=float, nargs=2, default=(215.0, 215.0), help="usable sheet W H, centred on --center")
+    printer_args(p, sheet=(215.0, 215.0))
     p.add_argument("--retract", type=float, default=0.8)
     p.add_argument("--retract-speed", type=float, default=35.0)
     p.add_argument("--zhop", type=float, default=0.4)

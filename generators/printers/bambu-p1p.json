@@ -1,0 +1,50 @@
+{
+  "name": "bambu-p1p",
+  "firmware": "bambu",
+  "source": "BambuStudio resources/profiles/BBL/machine/Bambu Lab P1P 0.4 nozzle template machine_start_gcode.json",
+  "bed": [
+    256,
+    256
+  ],
+  "center": [
+    128,
+    128
+  ],
+  "sheet": [
+    220,
+    220
+  ],
+  "z_speed": 20,
+  "probe_nozzle_temp": 140,
+  "home_gcode": [
+    "G28 X",
+    "G1 X65 Y230 F18000",
+    "G1 Y264 F6000",
+    "G1 X100 F18000 ; wipe the nozzle",
+    "G0 X135 Y253 F20000 ; exposed steel surface edge",
+    "G28 Z P0 T300"
+  ],
+  "mesh_gcode": [
+    "G29 A X{x0:.1f} Y{y0:.1f} I{w:.1f} J{h:.1f}"
+  ],
+  "z_trim": 0,
+  "end_gcode": [
+    "M400",
+    "M140 S0",
+    "M104 S0",
+    "M106 S0",
+    "M106 P2 S0",
+    "M106 P3 S0",
+    "G91",
+    "G1 Z20 F600",
+    "G90",
+    "M400",
+    "M18"
+  ],
+  "prime": 0,
+  "pressure_advance": 0.02,
+  "max_accel": 10000,
+  "notes": [
+    "sheet keeps 18 mm from the left edge, off the excluded corner at the front left"
+  ]
+}

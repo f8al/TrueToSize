@@ -1,6 +1,6 @@
 # How to repeat it
 
-You need a printer with Klipper, a flatbed scanner that gives 1200 dpi, a dark build sheet that comes off the bed, and
+You need a printer with Klipper or a Bambu Lab printer (see [Bambu Lab printers](#bambu-lab-printers)), a flatbed scanner that gives 1200 dpi, a dark build sheet that comes off the bed, and
 Python 3.10 or newer (`pip install -r requirements.txt`). Matte, opaque filament works best.
 
 ## 1. Describe your printer
@@ -22,6 +22,38 @@ skips it and goes on, and then the nozzle runs without a mesh.
 The scripts assume a 0.5 mm nozzle. For another one pass `--width` and `--layer`. `--help` lists all options; `--temp`,
 `--bed` and `--glass` (usable size of the sheet) are the ones to check. Look at the preview PNG before printing, and
 stay near the printer during the first layer.
+
+### Bambu Lab printers
+
+`generators/printers/` has a description for each Bambu Lab printer: `bambu-x1c`, `bambu-x1`, `bambu-x1e`, `bambu-p1s`,
+`bambu-p1p`, `bambu-p2s`, `bambu-p3c`, `bambu-a1`, `bambu-a1-mini`, `bambu-a2l`, `bambu-h2d`, `bambu-h2d-pro`, `bambu-h2s`,
+`bambu-h2c`, `bambu-h3c` and `bambu-x2d`. Pass one to every generator:
+
+```
+python generators/pa_lines.py --printer bambu-h2d
+```
+
+`--printer` also takes a path, so copy one of them to change it. The fields above mean the same, and `bed`, `center` and
+`sheet` (the area the tests may use) come from Bambu Studio's machine profile. Then:
+
+| Field | What it is |
+|---|---|
+| `home_gcode`, `mesh_gcode` | Homing and bed mesh, copied from the printer's start G-code in Bambu Studio (`source` names the file). `{x0}`, `{y0}`, `{w}`, `{h}` are the test area |
+| `z_trim` | `G29.1` after the mesh. Bambu Studio lowers the nozzle a little on the Textured PEI Plate; `notes` says how much |
+| `pressure_advance` | Put your K value for the filament here (the printer shows it under flow dynamics calibration) |
+
+Bambu's own start G-code also loads filament from the AMS, purges, and runs its camera, nozzle and vibration checks.
+The tests leave all of that out, so before each one:
+
+- Load the filament from the printer's screen and purge it. The test prints with whatever is in the nozzle.
+- On the H2D, H2D Pro, H2C and X2D, the test prints with the nozzle that is active, the one you loaded last. The tests
+  stay in the area both nozzles reach.
+- Send the `.gcode` with Bambu Studio (open it, then Print, which only sends it) or copy it to the printer's storage,
+  and start it on the screen. Bambu Studio warns that plain G-code is not checked as a 3MF file is: that is expected.
+
+These start lines are copied from Bambu Studio, but no Bambu printer has printed them yet: read the start of the G-code
+and stay near the printer until the first lines are down. The A1 mini's bed is too small for the combined sheet and
+the temperature plate at their default sizes.
 
 ## 2. Print, in this order
 
