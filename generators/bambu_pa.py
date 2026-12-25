@@ -197,7 +197,11 @@ def main():
     seen = {} if a.ip and a.serial else discover(a.discover)
     serial = a.serial
     if not serial:
-        candidates = sorted(set(seen) if seen else set(codes))
+        # Anyone on the network can broadcast, so a broadcast may only give the IP of a printer already trusted:
+        # one Bambu Studio has a code for. A code typed in goes only to the serial number named with it.
+        if a.access_code:
+            raise SystemExit("give --serial with --access-code or BAMBU_ACCESS_CODE: the code goes only to that printer")
+        candidates = sorted(set(codes) & set(seen)) or sorted(codes)
         if len(candidates) != 1:
             which = ", ".join(f"{s} ({seen[s][1]} {seen[s][2]})".strip() if s in seen else s for s in candidates)
             raise SystemExit(f"give --serial: {'printers known are ' + which if which else 'no printer found'}")
