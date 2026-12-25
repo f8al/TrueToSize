@@ -40,7 +40,20 @@ python generators/pa_lines.py --printer bambu-h2d
 |---|---|
 | `home_gcode`, `mesh_gcode` | Homing and bed mesh, copied from the printer's start G-code in Bambu Studio (`source` names the file). `{x0}`, `{y0}`, `{w}`, `{h}` are the test area |
 | `z_trim` | `G29.1` after the mesh. Bambu Studio lowers the nozzle a little on the Textured PEI Plate; `notes` says how much |
-| `pressure_advance` | Put your K value for the filament here (the printer shows it under flow dynamics calibration) |
+| `pressure_advance` | Put your K value for the filament here, or pass `--pa` and `--pa-restore`. `bambu_pa.py` reads it from the printer (below) |
+
+To read the K values the printer keeps (Bambu Studio shows them under Calibration, Flow Dynamics):
+
+```
+python generators/bambu_pa.py --ip 192.168.1.50 --filament "PETG HF"
+```
+
+It lists them, saves them to `out/bambu_pa.json`, and with `--filament` prints the `--pa` options for the generators. It
+asks the printer over the local network, as Bambu Studio does, so the computer must be on the printer's network. The
+access code comes from Bambu Studio's settings if it has connected to the printer over the LAN, otherwise from
+`--access-code` (printer screen: Settings, LAN). Under WSL the printer's broadcast usually does not arrive, so give
+`--ip`. The printer's certificate is checked against Bambu's CA from a Bambu Studio install (`--ca` if it is not found).
+Recent firmware may answer other programs only with Developer Mode on.
 
 Bambu's own start G-code also loads filament from the AMS, purges, and runs its camera, nozzle and vibration checks.
 The tests leave all of that out, so before each one:
