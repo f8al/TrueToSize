@@ -53,7 +53,8 @@ asks the printer over the local network, as Bambu Studio does, so the computer m
 access code comes from Bambu Studio's settings if it has connected to the printer over the LAN, otherwise from
 `--access-code` (printer screen: Settings, LAN). Under WSL the printer's broadcast usually does not arrive, so give
 `--ip`. The printer's certificate is checked against Bambu's CA from a Bambu Studio install (`--ca` if it is not found).
-Recent firmware may answer other programs only with Developer Mode on.
+Firmware with Bambu's authorization control refuses it ("mqtt message verify failed") unless Developer Mode is on in
+the printer's LAN-only mode settings.
 
 Bambu's own start G-code also loads filament from the AMS, purges, and runs its camera, nozzle and vibration checks.
 The tests leave all of that out, so before each one:
