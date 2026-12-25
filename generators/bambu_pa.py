@@ -154,8 +154,13 @@ def fetch(ip, serial, code, nozzle, ctx, timeout):
     if not reply:
         raise SystemExit(f"no answer from the printer within {timeout:g} s. Check the IP and serial number. Recent "
                          "firmware may only answer other programs with Developer Mode on (Settings, LAN)")
-    if reply.get("result") == "fail":
-        raise SystemExit(f"the printer refused: {reply.get('reason', '')}")
+    if str(reply.get("result", "")).lower().startswith("fail"):  # printers answer "fail" or "failed"
+        reason = reply.get("reason", "")
+        hint = ""
+        if "verify" in reason:
+            hint = (". The firmware only takes commands signed by Bambu's own apps: turn on Developer Mode on the "
+                    "printer (in the LAN-only mode settings) and run this again")
+        raise SystemExit(f"the printer refused: {reason} (err_code {reply.get('err_code', '?')}){hint}")
     return reply
 
 
